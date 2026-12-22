@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .bot{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:4px;padding:6px 14px;border:0;background:var(--oro);color:var(--ink);text-decoration:none;font:12px/1.4 Arcade,monospace;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),inset -4px -4px #d99a12}
 .bot:active{transform:translateY(4px)}
 :focus-visible{outline:4px solid #fff;outline-offset:4px}.caja :focus-visible{outline-color:var(--rojo)}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.quieto *,.quieto *::before{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 #cartas button:hover,#cartas button:focus-visible{transform:translateY(-8px);outline:0}
 #cartas button:hover::before,#cartas button:focus-visible::before{visibility:visible;animation:flecha .5s steps(2) infinite}
 #cartas.hecho button{opacity:.3}#cartas.hecho .si{opacity:1;animation:guino .16s steps(1) 5}
-@keyframes flecha{50%{transform:translateY(-5px)}}@keyframes guino{50%{filter:brightness(2.2)}}
+@keyframes flecha{50%{transform:translateY(-5px)}}@keyframes guino{50%{opacity:.35}}
 @media(max-width:760px){#cartas{grid-template-columns:1fr 1fr;max-width:480px;width:100%;margin:0 auto}}
 /* golpe especial de cada personaje */
 #golpe{position:fixed;inset:0;z-index:10;display:flex;align-items:center;background:#1a1433b8;cursor:pointer;overflow:hidden}
@@ -248,13 +248,13 @@ footer{color:#d9d3ff;padding:0 6px 30px}footer .bot{margin-top:14px}
 /* ============ ANIMACIONES GENERALES ============ */
 *{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}
 nav a img{width:24px;height:24px;vertical-align:-6px;margin-right:9px}nav a[aria-current] img{animation:flota .45s steps(2) infinite alternate}
-.entra{animation:persiana .28s steps(7)}@keyframes persiana{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.entra{animation:persiana .28s steps(7)}@keyframes persiana{from{opacity:0}to{opacity:1}}
 #dia.der{animation:desder .22s steps(5)}#dia.izq{animation:desizq .22s steps(5)}
 @keyframes desder{from{transform:translateX(60px);opacity:.2}}@keyframes desizq{from{transform:translateX(-60px);opacity:.2}}
-.esp{opacity:0}.ya{animation:sube .32s steps(5) backwards}@keyframes sube{from{transform:translateY(34px);opacity:0}}
+.esp{}.ya{animation:sube .32s steps(5) backwards}@keyframes sube{from{transform:translateY(34px);opacity:0}}
 .par li>img{animation:flota .8s steps(2) infinite alternate}.par li:nth-child(even)>img{animation-delay:-.8s}
 .pan .ef{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pan img.nueva{animation:silueta .75s steps(8),flota 1s steps(2) .75s infinite alternate}@keyframes silueta{0%{transform:translateY(-70px) scale(.6);filter:brightness(0)}45%{transform:none;filter:brightness(0)}60%{transform:scale(1.18);filter:brightness(4)}100%{transform:none;filter:none}}
+.pan img.nueva{animation:silueta .75s steps(8),flota 1s steps(2) .75s infinite alternate}@keyframes silueta{0%{transform:translateY(-70px) scale(.6)}50%{transform:none}65%{transform:scale(1.2)}100%{transform:none}}
 .esD{display:block;width:100%;margin-bottom:14px;box-shadow:0 0 0 4px var(--ink)}
 .ho{display:block;width:100%;margin-bottom:14px;box-shadow:0 0 0 4px var(--ink)}
 /* cabecera viva */
@@ -323,12 +323,12 @@ footer .bot{margin:6px 4px}footer{display:grid;grid-template-columns:1fr 1fr;gap
 .pan{padding:6px}.pan img{width:96px;height:96px}}
 
 </style>
-<footer class="wrap"><p>Horarios de las fichas de Google Maps, mirados el 22 de diciembre de 2026. En Navidad cambian: confirmad antes de ir. Las horas de ruta son orientativas.</p><button class="bot" id="cambia">Cambiar de personaje</button> <button class="bot" id="otra">Ver la entrada</button> <button class="bot" id="son" aria-pressed="false">Efectos: sí</button> <button class="bot" id="mus" aria-pressed="true">Música: sí</button></footer>
+<footer class="wrap"><p>Horarios de las fichas de Google Maps, mirados el 22 de diciembre de 2026. En Navidad cambian: confirmad antes de ir. Las horas de ruta son orientativas.</p><button class="bot" id="cambia">Cambiar de personaje</button> <button class="bot" id="otra">Ver la entrada</button> <button class="bot" id="son" aria-pressed="false">Efectos: sí</button> <button class="bot" id="ani">Animaciones: sí</button> <button class="bot" id="mus" aria-pressed="true">Música: sí</button></footer>
 </div>
 
 <script>
 {
-const $=i=>document.getElementById(i),calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),calma=(()=>{let v=null;try{v=localStorage.getItem('portugal-animaciones')}catch{}return v==='no'})();document.documentElement.classList.toggle('quieto',calma);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const lien=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 
@@ -458,18 +458,17 @@ function monta(){const w=innerWidth,h=innerHeight;S=Math.max(2,Math.min(7,Math.r
 const nubes=[[.1,.3,18],[.5,.24,14],[.9,.42,20]];
 function nube(c,x,y,w){R(c,'w',x,y,w,4);R(c,'w',x+3,y-3,w-8,3);R(c,'w',x+6,y-5,w-13,2);R(c,'#d3eefa',x,y+3,w,1)}
 let marcha=0,humo=[],bloq=null,ant=0,fr=0,raf=0;
-function pasoIntro(t){raf=requestAnimationFrame(pasoIntro);if(t-ant<66)return;ant=t;fr++;fx.drawImage(base,0,0);
+let t0m=0,xm=0;
+function pasoIntro(t){raf=requestAnimationFrame(pasoIntro);if(marcha){t0m=t0m||t;const q=Math.max(0,(t-t0m)/1000-.35);xm=-Math.min(innerWidth*1.6,q*q*(innerWidth+cw)*.42);$('coche').style.transform=`translate3d(${xm}px,0,0)`;$('g1').style.transform=$('g2').style.transform=`rotate(${xm/(cw*.082)*57.3}deg)`}if(t-ant<50)return;ant=t;fr++;fx.drawImage(base,0,0);
   nubes.forEach(([x,y,w])=>nube(fx,Math.floor(((x*W+fr*.12)%(W+40))-30),Math.floor(H*y),w));
   cieloIntro(fx);
   const yl=suelo+Math.round((H-suelo)*.7),dx=0;for(let x=-24;x<W;x+=24)R(fx,'y',x+dx,yl,13,2);
-  let x=0;if(marcha){marcha++;const m=Math.max(0,marcha-8);x=-Math.round(m*m*.16)*S;gi=-x/(cw*.082)*57.3;
-    if(marcha%2)humo.push([(innerWidth+cw)/2/S+x/S,sy0-6,0]);$('coche').style.transform=`translateX(${x}px)`}
+  let x=0;if(marcha){marcha++;x=xm;if(marcha%2)humo.push([(innerWidth+cw)/2/S+x/S,sy0-6,0]);}
   humo=humo.filter(q=>q[2]<9);humo.forEach(q=>{const r=2+Math.floor(q[2]/2);R(fx,q[2]>5?'#8a86ab':'#d5d2e8',Math.floor(q[0]+q[2]),Math.floor(q[1]-q[2]*1.3),r,r);q[2]++});
   const m0=(innerWidth-cw)/2/S+x/S,lw=cw/S;R(fx,'#2c2845',Math.floor(m0+lw*.03),sy0-3,Math.ceil(lw*.93),3);R(fx,'#2c2845',Math.floor(m0+lw*.08),sy0,Math.ceil(lw*.83),1);
-  $('g1').style.transform=$('g2').style.transform=`rotate(${-gi}deg)`;
   if(marcha&&!bloq&&x<-(innerWidth+cw)/2){bloq=[];const q=12;for(let a=0;a<W;a+=q)for(let b=0;b<H;b+=q)bloq.push([a,b,alea()]);bloq.sort((a,b)=>a[2]-b[2]);bloq.i=0}
   if(bloq){bloq.i+=Math.ceil(bloq.length/9);bloq.slice(0,bloq.i).forEach(q=>R(fx,'#2b2170',q[0],q[1],12,12));if(bloq.i>=bloq.length+2)cierra()}}
-function abre(){$('salta').hidden=yo===null;intro.hidden=false;intro.className='';marcha=0;bloq=null;humo=[];$('coche').style.transform='';$('app').inert=true;document.body.style.overflow='hidden';scrollTo(0,0);monta();cancelAnimationFrame(raf);fx.drawImage(base,0,0);gi=0;raf=requestAnimationFrame(pasoIntro)}
+function abre(){$('salta').hidden=yo===null;intro.hidden=false;intro.className='';marcha=0;t0m=0;xm=0;bloq=null;humo=[];$('coche').style.transform='';$('app').inert=true;document.body.style.overflow='hidden';scrollTo(0,0);monta();cancelAnimationFrame(raf);fx.drawImage(base,0,0);gi=0;raf=requestAnimationFrame(pasoIntro)}
 function cierra(){cancelAnimationFrame(raf);intro.hidden=true;eligePantalla()}
 $('coche').onclick=()=>{if(marcha)return;if(calma){cierra();return}marcha=1;intro.className='arranca';pita([262,330,392,523,659,784])};
 $('otra').onclick=()=>{abre();$('coche').focus()};
@@ -525,12 +524,14 @@ let fi=0,zona='Todas',te=0;
 const nn=i=>'N.º '+String(i+1).padStart(3,'0'),color=f=>TIPO[f[3].split(' ')[0]];
 function pintaRej(){const z=['Todas',...new Set(FICHAS.map(f=>f[1]))];$('zf').innerHTML=z.map(q=>`<button data-z="${q}" aria-pressed="${q===zona}">${q}</button>`).join('');
   $('rej').innerHTML=FICHAS.map((f,i)=>zona==='Todas'||f[1]===zona?`<button data-fi="${i}" aria-pressed="${i===fi}" style="--c:${color(f)}"><img class="pix" src="${PASTA[i]}" alt=""><small>${String(i+1).padStart(3,'0')}</small><span>${f[0]}</span></button>`:'').join('')}
+const SOM={};function sombra(i){if(!SOM[i]){const c=lienzo(24,24),x=c.getContext('2d');FICHAS[i][9].split(';').forEach(p=>{const m=p[0]==='^',q=(m?p.slice(1):p).split(' '),n=q.slice(1).map(Number);if(m)for(let j=0;j<n[2];j++)R(x,'k',n[0]-j,n[1]+j,2*j+1,1);else R(x,'k',...n)});SOM[i]=c.toDataURL()}return SOM[i]}
+let ts=0;
 function pintaFicha(anima){const f=FICHAS[fi],d=DIAS[f[2]-1];clearInterval(te);
-  $('ficha').innerHTML=`<div class="pan" style="--c:${color(f)}"><canvas class="pix ef" width="110" height="56" aria-hidden="true"></canvas><img class="pix nueva" src="${PASTA[fi]}" alt="Dibujo de ${f[0]}"><span class="arc">${nn(fi)}</span><button class="bot cf" aria-label="Cerrar ficha">X</button></div>
+  $('ficha').innerHTML=`<div class="pan" style="--c:${color(f)}"><canvas class="pix ef" width="110" height="56" aria-hidden="true"></canvas><img class="pix nueva" src="${anima&&!calma?sombra(fi):PASTA[fi]}" alt="Dibujo de ${f[0]}"><span class="arc">${nn(fi)}</span><button class="bot cf" aria-label="Cerrar ficha">X</button></div>
   <div class="tx"><h3>${f[0]}</h3><p class="tps">${f[3].split(' ').map(t=>`<b style="background:${TIPO[t]}">${t}</b>`).join('')}</p><p class="des"><span>${f[5]}</span><span class="res"></span></p>
   <dl><dt>Aparece en</dt><dd>${f[1]}, nivel ${f[2]} (${d.w} ${d.n})</dd><dt>Época</dt><dd>${f[4]}</dd><dt>Habilidad</dt><dd>${f[6]}</dd><dt>Punto débil</dt><dd>${f[7]}</dd></dl>
   <p class="pie"><button class="bot" data-pf="-1" aria-label="Ficha anterior">&lt;</button><a class="bot" href="${esc(lien(f[8]))}" target="_blank" rel="noopener">Ver en Maps</a><button class="bot" data-pf="1" aria-label="Ficha siguiente">&gt;</button></p></div>`;
-  if(anima&&!calma){const[a,b]=$('ficha').querySelectorAll('.des span'),t=f[5];let n=0;const p=()=>{n=Math.min(t.length,n+3);a.textContent=t.slice(0,n);b.textContent=t.slice(n);if(n>=t.length)clearInterval(te)};p();te=setInterval(p,28)}}
+  if(anima&&!calma){clearTimeout(ts);const im=$('ficha').querySelector('.nueva'),bien=PASTA[fi];ts=setTimeout(()=>im.src=bien,430);const[a,b]=$('ficha').querySelectorAll('.des span'),t=f[5];let n=0;const p=()=>{n=Math.min(t.length,n+3);a.textContent=t.slice(0,n);b.textContent=t.slice(n);if(n>=t.length)clearInterval(te)};p();te=setInterval(p,28)}}
 function ficha(i,anima=true){fi=(i+FICHAS.length)%FICHAS.length;if(zona!=='Todas'&&FICHAS[fi][1]!==zona)zona='Todas';pintaRej();pintaFicha(anima);pita([740+fi*12,990])}
 
 /* ---- mapa ---- */
@@ -786,6 +787,13 @@ function masTic(){if(!$('v-niveles').hidden)pintaEsD();if(!$('v-dormir').hidden)
 document.querySelector('#intro h1').innerHTML=[...'OBRIGADO'].map((l,i)=>`<span style="--i:${i}" aria-hidden="true">${l}</span>`).join('');document.querySelector('#intro h1').setAttribute('aria-label','Obrigado');
 function salta(){cancelAnimationFrame(raf);intro.hidden=true;$('app').inert=false;document.body.style.overflow='';mueve();pita([660,880])}
 $('salta').onclick=salta;
+
+/* interruptor de animaciones, propio de cada dispositivo */
+$('ani').textContent='Animaciones: '+(calma?'no':'sí');$('ani').onclick=()=>{try{localStorage.setItem('portugal-animaciones',calma?'si':'no')}catch{}location.hash='guia';location.reload()};
+/* imágenes de los personajes listas antes de usarlas */
+FIG.concat(TARJ).forEach(u=>{const i=new Image();i.src=wp(u);i.decode?.().catch(()=>{})});
+/* al volver de Maps u otra app, todo sigue donde debe */
+addEventListener('pageshow',e=>{if(e.persisted){tl=0;mt=0;ant=0;if(!intro.hidden){cancelAnimationFrame(raf);raf=requestAnimationFrame(pasoIntro)}else if(!$('app').inert)mueve()}});
 
 /* ================= CABECERA: horizonte de Portugal según su hora ================= */
 const FASES={
